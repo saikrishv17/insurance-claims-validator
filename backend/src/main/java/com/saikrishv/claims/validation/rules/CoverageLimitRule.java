@@ -1,6 +1,7 @@
 package com.saikrishv.claims.validation.rules;
 
 import java.math.BigDecimal;
+import java.util.Objects;
 import java.util.Optional;
 
 import org.springframework.core.annotation.Order;
@@ -24,7 +25,8 @@ public class CoverageLimitRule implements ClaimRule {
 
     @Override
     public Optional<Finding> check(ClaimSubmission s) {
-        BigDecimal approved = claims.sumAmountByPolicyAndStatus(s.policy().getId(), ClaimStatus.APPROVED);
+        BigDecimal approved = Objects.requireNonNullElse(
+                claims.sumAmountByPolicyAndStatus(s.policy().getId(), ClaimStatus.APPROVED), BigDecimal.ZERO);
         BigDecimal remaining = s.policy().getCoverageLimit().subtract(approved);
         if (s.amount().compareTo(remaining) > 0) {
             return Optional.of(Finding.error("COVERAGE_LIMIT",

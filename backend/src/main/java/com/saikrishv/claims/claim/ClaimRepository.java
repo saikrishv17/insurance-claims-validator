@@ -15,8 +15,8 @@ public interface ClaimRepository extends JpaRepository<Claim, Long> {
 
     List<Claim> findByStatusOrderBySubmittedAtDesc(ClaimStatus status);
 
-    @Query("select coalesce(sum(c.amount), 0) from Claim c "
-            + "where c.policy.id = :policyId and c.status = :status")
+    /** Returns null when there are no matching claims. */
+    @Query("select sum(c.amount) from Claim c where c.policy.id = :policyId and c.status = :status")
     BigDecimal sumAmountByPolicyAndStatus(@Param("policyId") Long policyId,
                                           @Param("status") ClaimStatus status);
 
